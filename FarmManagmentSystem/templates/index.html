@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Farm Management System Purchase</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 50px; background: #f0f2f5; }
+        h1 { color: #333; }
+        p { font-size: 18px; color: #555; }
+        .buy-btn {
+            padding: 20px 40px;
+            font-size: 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+        .buy-btn:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Farm Management System</h1>
+    <p>Click below to purchase and download the app.</p>
+    <button id="checkout-button" class="buy-btn">Buy Now - $10</button>
+
+    <script>
+        const stripe = Stripe("YOUR_STRIPE_PUBLISHABLE_KEY"); // Replace with Stripe key
+
+        document.getElementById("checkout-button").addEventListener("click", async () => {
+            try {
+                const response = await fetch("/create-checkout-session", { method: "POST" });
+                const session = await response.json();
+                if(session.error){
+                    alert(session.error);
+                    return;
+                }
+                const result = await stripe.redirectToCheckout({ sessionId: session.id });
+                if (result.error) alert(result.error.message);
+            } catch (err) {
+                console.error(err);
+                alert("Failed to create checkout session.");
+            }
+        });
+    </script>
+</body>
+</html>
